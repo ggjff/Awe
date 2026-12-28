@@ -1,0 +1,21 @@
+{
+  "name": "Awe iOS 18",
+  "identifier": "com.ggjff.awe.source",
+  "sourceURL": "https://github.com/ggjff/Awe/raw/main/apps.json",
+  "website": "https://github.com/ggjff/Awe",
+  "apps": [
+    {
+      "name": "Awe",
+      "bundleIdentifier": "com.ggjff.awe",
+      "developerName": "huami1314 (iOS 18 fork by ggjff)",
+      "subtitle": "第三方抖音客户端（iOS 18 适配）",
+      "localizedDescription": "第三方抖音客户端 Awe 的 iOS 18 适配版，基于上游 huami1314/Awe。",
+      "version": "1.1.2",
+      "versionDate": "2026-12-28T00:00:00Z",
+      "versionDescription": "iOS 18 适配版",
+      "downloadURL": "https://github.com/ggjff/Awe/releases/download/v1.1.2-ios18-b4/Awe-1.1.2-build4-unsigned.ipa",
+      "size": 0,
+      "versions": []
+    }
+  ]
+}

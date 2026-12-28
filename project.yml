@@ -2,7 +2,7 @@ name: Awe
 options:
   developmentLanguage: zh-Hans
   deploymentTarget:
-    iOS: "26.0"
+    iOS: "18.0"
 packages:
   AweCore:
     path: Packages/AweCore
@@ -42,7 +42,7 @@ targets:
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.huami.awe
+        PRODUCT_BUNDLE_IDENTIFIER: com.ggjff.awe
         PRODUCT_NAME: Awe
         MARKETING_VERSION: "1.1.2"
         CURRENT_PROJECT_VERSION: "4"
