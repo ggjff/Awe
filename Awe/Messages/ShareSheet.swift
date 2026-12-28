@@ -116,7 +116,7 @@ struct ShareSheet: View {
                     }
                     .foregroundStyle(.black).frame(minWidth: 40).frame(height: 30)
                 }
-                .buttonStyle(.glassProminent).buttonBorderShape(.capsule).tint(.white)
+                .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).tint(.white)
                 .allowsHitTesting(!isSending && !isDone)
             }
         }

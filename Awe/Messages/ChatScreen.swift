@@ -42,7 +42,7 @@ struct ChatScreen: View {
             if list.isEmpty {
                 if let e = chat.error {
                     ContentUnavailableView { Label("无法加载", systemImage: "wifi.exclamationmark") } description: { Text(e) } actions: {
-                        Button(chat.needsLogin ? "登录" : "重试") { if chat.needsLogin { router.showsLogin = true } else { tries += 1 } }.buttonStyle(.glass)
+                        Button(chat.needsLogin ? "登录" : "重试") { if chat.needsLogin { router.showsLogin = true } else { tries += 1 } }.buttonStyle(.bordered)
                     }
                 }
                 else if chat.isLoading { ProgressView() }
