@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import Observation
 import QuartzCore
 import UIKit
 
@@ -40,7 +41,7 @@ public final class DanmakuView: UIView {
             wipe()
             queue = []; queued = []; cursor = 0; lastTime = -1
             clock = DYDanmakuClock()
-            setNeedsUpdateProperties()
+            applySettings()
         }
     }
 
@@ -75,15 +76,27 @@ public final class DanmakuView: UIView {
         isUserInteractionEnabled = false
         clip.masksToBounds = true
         layer.addSublayer(clip)
+        observeSettings()
     }
 
     required init?(coder: NSCoder) { fatalError() }
 
     // MARK: 外面的变化
 
-    /// 读到的设置和弹幕列表一变，系统会自动再调一次
-    public override func updateProperties() {
-        super.updateProperties()
+    /// iOS 18 没有 updateProperties，手动用 Observation 追踪设置变化
+    private func observeSettings() {
+        withObservationTracking {
+            let s = DanmakuSettings.shared
+            _ = (s.isOn, s.lanes, s.fontSize, s.opacity, s.vertical, s.color)
+        } onChange: { [weak self] in
+            DispatchQueue.main.async {
+                self?.applySettings()
+                self?.observeSettings()
+            }
+        }
+    }
+
+    private func applySettings() {
         let s = DanmakuSettings.shared
         if fontSize != s.fontSize || strength != s.opacity {
             fontSize = s.fontSize
