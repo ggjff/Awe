@@ -11,6 +11,7 @@ struct SettingsScreen: View {
     @State private var cache: Int?
     @AppStorage(Appearance.key) private var appearance = 0
     @AppStorage("play.autonext") private var autoNext = false
+    @AppStorage("awe_video_cache_mb") private var cacheLimitMB = 500
 
     var body: some View {
         Form {
@@ -41,6 +42,12 @@ struct SettingsScreen: View {
                 }
                 danmaku
                 Section("存储") {
+                    Picker("缓存上限", selection: $cacheLimitMB) {
+                        Text("200 MB").tag(200)
+                        Text("500 MB").tag(500)
+                        Text("1 GB").tag(1024)
+                        Text("2 GB").tag(2048)
+                    }
                     LabeledContent("缓存", value: cache.map { Int64($0).formatted(.byteCount(style: .file)) } ?? "–")
                     Button("清除缓存") {
                         Task {
