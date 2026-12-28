@@ -164,7 +164,7 @@ struct PostPanel: View {
     @ViewBuilder private var empty: some View {
         if let e = model.error {
             ContentUnavailableView { Label("无法加载评论", systemImage: "wifi.exclamationmark") } description: { Text(e) } actions: {
-                Button("重试") { Task { await model.loadMore() } }.buttonStyle(.glass)
+                Button("重试") { Task { await model.loadMore() } }.buttonStyle(.bordered)
             }
         } else { ContentUnavailableView("暂无评论", systemImage: "bubble") }
     }
