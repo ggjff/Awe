@@ -132,11 +132,11 @@ struct FeedPlaceholder: View {
         case .empty: ContentUnavailableView("暂无内容", systemImage: "play.rectangle")
         case .needsLogin:
             ContentUnavailableView { Label("登录后查看关注", systemImage: "person.2") } actions: {
-                Button("登录") { router.showsLogin = true }.buttonStyle(.glass)
+                Button("登录") { router.showsLogin = true }.buttonStyle(.bordered)
             }
         case .failed(let why):
             ContentUnavailableView { Label("无法加载", systemImage: "wifi.exclamationmark") } description: { Text(why) } actions: {
-                Button("重试") { Task { await model.reload() } }.buttonStyle(.glass)
+                Button("重试") { Task { await model.reload() } }.buttonStyle(.bordered)
             }
         }
     }
