@@ -37,20 +37,22 @@ struct WallScreen: View {
         }
         .safeAreaBar(edge: .bottom) { if let s = router.left, let post = router.model(s).current { ResumePill(post: post, zoom: zoom).padding(.bottom, 6) } }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) { StreamTabs() }.sharedBackgroundVisibility(.hidden)
-            // 不是系统按钮，留在顶上那一行，不进侧栏
-            ToolbarItem(placement: .topBarTrailing) {
-                Image(systemName: "magnifyingglass").font(.title3.weight(.semibold)).frame(width: 44, height: 44).contentShape(.rect)
-                    .onTapGesture { router.open(.search) }
-                    .accessibilityAddTraits(.isButton).accessibilityLabel("搜索")
-            }
-            .sharedBackgroundVisibility(.hidden)
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button("消息", systemImage: "bubble") { router.open(.messages) }.badge(router.allUnread)
-                Button("我", systemImage: "person") { router.open(.me) }
-            }
+        .toolbar { wallToolbar }
+    }
+
+    @ToolbarContentBuilder private var wallToolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) { StreamTabs() }.sharedBackgroundVisibility(.hidden)
+        ToolbarItem(placement: .topBarTrailing) { searchButton }.sharedBackgroundVisibility(.hidden)
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Button("消息", systemImage: "bubble") { router.open(.messages) }.badge(router.allUnread)
+            Button("我", systemImage: "person") { router.open(.me) }
         }
+    }
+
+    private var searchButton: some View {
+        Image(systemName: "magnifyingglass").font(.title3.weight(.semibold)).frame(width: 44, height: 44).contentShape(.rect)
+            .onTapGesture { router.open(.search) }
+            .accessibilityAddTraits(.isButton).accessibilityLabel("搜索")
     }
 
     @ViewBuilder private func page(_ s: Stream) -> some View {
