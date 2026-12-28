@@ -57,9 +57,9 @@ final class Locator {
     }
 
     private static func city(at l: CLLocation) async -> City? {
-        guard let r = MKReverseGeocodingRequest(location: l) else { return nil }
-        r.preferredLocale = Locale(identifier: "zh_CN")
-        guard let a = try? await r.mapItems.first?.addressRepresentations else { return nil }
-        return a.cityName.flatMap(City.init(named:)) ?? a.cityWithContext.flatMap(City.init(named:))
+        // iOS 18 用 CLGeocoder（MKReverseGeocodingRequest 是 iOS 26 的）
+        guard let marks = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "zh_CN")),
+              let m = marks.first else { return nil }
+        return m.locality.flatMap(City.init(named:)) ?? m.administrativeArea.flatMap(City.init(named:))
     }
 }

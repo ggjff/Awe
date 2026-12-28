@@ -32,7 +32,7 @@ extension View {
             if !glass.isIdentity {
                 shape.fill(.ultraThinMaterial)
                 if let tint = glass.tintColor { shape.fill(tint) }
-                shape.strokeBorder(Color.white.opacity(0.25), lineWidth: 0.5)
+                shape.stroke(Color.white.opacity(0.25), lineWidth: 0.5)
             }
         }
     }
@@ -43,4 +43,14 @@ extension View {
     }
 
     func scrollEdgeEffectStyle(_ style: CompatScrollEdgeStyle, for edges: Edge.Set) -> some View { self }
+}
+
+extension View {
+    /// iOS 26 Label 图标间距，18 上忽略（默认间距）
+    func labelIconToTitleSpacing(_ spacing: CGFloat) -> some View { self }
+}
+
+extension ToolbarContent {
+    /// iOS 26 工具栏共享背景可见性，18 上无此概念
+    func sharedBackgroundVisibility(_ visibility: Visibility) -> some ToolbarContent { self }
 }
