@@ -169,11 +169,11 @@ struct PostGrid: View {
         if let e = list.error {
             if case .needsLogin = e {
                 ContentUnavailableView { Label("登录后查看", systemImage: "person.crop.circle") } actions: {
-                    Button("登录") { router.showsLogin = true }.buttonStyle(.glass)
+                    Button("登录") { router.showsLogin = true }.buttonStyle(.bordered)
                 }
             } else {
                 ContentUnavailableView { Label("无法加载", systemImage: "wifi.exclamationmark") } description: { Text(e.localizedDescription) } actions: {
-                    Button("重试") { Task { await list.retry() } }.buttonStyle(.glass)
+                    Button("重试") { Task { await list.retry() } }.buttonStyle(.bordered)
                 }
             }
         } else if list.hasLoaded, !list.isLoading {

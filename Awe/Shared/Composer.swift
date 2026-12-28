@@ -72,7 +72,7 @@ struct Composer: View {
                             Group { if isSending { ProgressView() } else { Image(systemName: "arrow.up").fontWeight(.semibold).foregroundStyle(.page) } }
                                 .frame(width: 30, height: 30)
                         }
-                        .buttonStyle(.glassProminent).buttonBorderShape(.circle)
+                        .buttonStyle(.borderedProminent).buttonBorderShape(.circle)
                         .disabled(isSending)
                         .accessibilityLabel("发送")
                         .transition(.scale.combined(with: .opacity))
@@ -158,7 +158,7 @@ struct EmoticonGrid: View {
         .overlay { if items.isEmpty { ProgressView() } }
         .overlay(alignment: .bottomTrailing) {
             Button("删除", systemImage: "delete.left", action: delete)
-                .labelStyle(.iconOnly).buttonStyle(.glass).buttonBorderShape(.capsule).buttonRepeatBehavior(.enabled)
+                .labelStyle(.iconOnly).buttonStyle(.bordered).buttonBorderShape(.capsule).buttonRepeatBehavior(.enabled)
                 .padding(10)
         }
         .clipShape(.rect(cornerRadius: 28))
