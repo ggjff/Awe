@@ -11,11 +11,19 @@
       "subtitle": "第三方抖音客户端（iOS 18 适配）",
       "localizedDescription": "第三方抖音客户端 Awe 的 iOS 18 适配版，基于上游 huami1314/Awe。",
       "version": "1.1.2",
-      "versionDate": "2026-12-28T00:00:00Z",
-      "versionDescription": "iOS 18 适配版",
+      "versionDate": "2026-12-29T02:09:45Z",
+      "versionDescription": "Awe 1.1.2 iOS 18 适配版：deployment target 18.0，Liquid Glass/safeAreaBar/scrollEdgeEffect 等 iOS 26 API 用兼容层降级（磨砂材质代替液态玻璃），Bundle ID com.ggjff.awe。上游更新日志见 CHANGELOG.md。",
       "downloadURL": "https://github.com/ggjff/Awe/releases/download/v1.1.2-ios18-b4/Awe-1.1.2-build4-unsigned.ipa",
-      "size": 0,
-      "versions": []
+      "size": 3975268,
+      "versions": [
+        {
+          "version": "1.1.2",
+          "date": "2026-12-29T02:09:45Z",
+          "localizedDescription": "Awe 1.1.2 iOS 18 适配版：deployment target 18.0，Liquid Glass/safeAreaBar/scrollEdgeEffect 等 iOS 26 API 用兼容层降级（磨砂材质代替液态玻璃），Bundle ID com.ggjff.awe。上游更新日志见 CHANGELOG.md。",
+          "downloadURL": "https://github.com/ggjff/Awe/releases/download/v1.1.2-ios18-b4/Awe-1.1.2-build4-unsigned.ipa",
+          "size": 3975268
+        }
+      ]
     }
   ]
 }
