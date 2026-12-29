@@ -2,7 +2,7 @@
   "name": "Awe iOS 18",
   "identifier": "com.ggjff.awe.source",
   "sourceURL": "https://github.com/ggjff/Awe/raw/main/apps.json",
-  "iconURL": "https://github.com/ggjff/Awe/raw/main/Awe/Assets.xcassets/AppIcon.appiconset/icon-light.png",
+  "iconURL": "https://github.com/ggjff/Awe/raw/main/icon.png",
   "website": "https://github.com/ggjff/Awe",
   "apps": [
     {
@@ -11,7 +11,7 @@
       "developerName": "huami1314 (iOS 18 fork by ggjff)",
       "subtitle": "第三方抖音客户端（iOS 18 适配）",
       "localizedDescription": "第三方抖音客户端 Awe 的 iOS 18 适配版，基于上游 huami1314/Awe。",
-      "iconURL": "https://github.com/ggjff/Awe/raw/main/Awe/Assets.xcassets/AppIcon.appiconset/icon-light.png",
+      "iconURL": "https://github.com/ggjff/Awe/raw/main/icon.png",
       "tintColor": "25F4EE",
       "version": "1.1.2",
       "versionDate": "2026-12-29T02:09:45Z",
