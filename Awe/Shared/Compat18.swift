@@ -5,7 +5,9 @@ import SwiftUI
 struct CompatGlass {
     var tintColor: Color?
     var isIdentity = false
+    var isClear = false
     static var regular: CompatGlass { CompatGlass() }
+    static var clear: CompatGlass { CompatGlass(isClear: true) }
     static var identity: CompatGlass { CompatGlass(isIdentity: true) }
     func tint(_ color: Color) -> CompatGlass { var g = self; g.tintColor = color; return g }
     func interactive() -> CompatGlass { self }
@@ -30,7 +32,7 @@ extension View {
     func glassEffect<S: Shape>(_ glass: CompatGlass, in shape: S) -> some View {
         background {
             if !glass.isIdentity {
-                shape.fill(.ultraThinMaterial)
+                if !glass.isClear { shape.fill(.ultraThinMaterial) }
                 if let tint = glass.tintColor { shape.fill(tint) }
                 shape.stroke(Color.white.opacity(0.25), lineWidth: 0.5)
             }
