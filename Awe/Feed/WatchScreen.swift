@@ -23,6 +23,7 @@ struct WatchScreen: View {
     @State private var locksSpeed = false
     /// 长按中间冒出的轮盘：圆心、当前选中的那颗
     @State private var wheelCenter: CGPoint?
+    @State private var wheelPostID: String?
     @State private var wheelMain: Int?
     /// 松手落在清晰度上之后，档位条出现在这个高度（nil = 不显示）
     @State private var qualityAt: CGFloat?
@@ -32,6 +33,7 @@ struct WatchScreen: View {
     /// 工具条点开了；它正放着，按住的时候也算
     @State private var showsTools = false
     @State private var isToolsUp = false
+    @State private var channelMenuOpen = false
     @State private var press = ToolPress()
     /// 系统把工具栏放在侧边（Duo 外屏、内屏横着）。没有侧栏时按钮放右下角
     @State private var hasStrip = Self.windowHasStrip
@@ -215,8 +217,10 @@ struct WatchScreen: View {
               }
               // 顶部：当前频道的胶囊（居左，划动在胶囊里反馈切换）+ 搜索
               if showsChannels {
-                  HStack(spacing: 10) {
-                      ChannelBar(isSwiping: isSwiping)
+                  HStack(alignment: .top, spacing: 10) {
+                      ChannelBar(expanded: $channelMenuOpen, isSwiping: isSwiping)
+                          .background { if channelMenuOpen { channelMenuObserver } }
+                          .onDisappear { channelMenuOpen = false }
                       Spacer(minLength: 8)
                       if isWideVideo, Orientation.shared.isSlab { theaterEntry }
                       Button { router.open(.search) } label: {
@@ -271,7 +275,7 @@ struct WatchScreen: View {
               }
             }
             // 转屏、折叠以后按钮换了地方
-            .onChange(of: geo.frame(in: .global)) { showsTools = false }
+            .onChange(of: geo.frame(in: .global)) { showsTools = false; channelMenuOpen = false }
             .onChange(of: turns) { _, on in Orientation.shared.allowLandscape(on, for: page) }
             .onChange(of: fold != nil) { _, on in if on { isClean = false } }
             .coordinateSpace(.named("watch"))
@@ -282,6 +286,7 @@ struct WatchScreen: View {
             .sheet(isPresented: Binding(get: { showsPanel && !isWide && fold == nil }, set: { if !$0 { showsPanel = false } })) {
                 if let post = model.current {
                     PostPanel(post: post, model: model) { showsPanel = false }
+                        .id(post.id)
                         // 面板上沿的位置：图集的进度条贴着它
                         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY - $0.safeAreaInsets.top } action: { top in
                             if showsPanel, !isClosing { sheetHeight = max(full - top, 0) }
@@ -336,11 +341,36 @@ struct WatchScreen: View {
         .background { BarPress(press: press).ignoresSafeArea() }
         .onChange(of: ObjectIdentifier(model)) {
             // 换了一条流
+            cancelWheel()
             showsPanel = false; showsTools = false; writes = false; readsAll = false; scrub = nil; isClean = false
         }
-        .onChange(of: isFront) { _, front in if !front { showsPanel = false; showsTools = false; writes = false } }
-        .onChange(of: model.current?.id) { writes = false; readsAll = false; showsTools = false; isZoomed = false }
+        .onChange(of: isFront) { _, front in
+            guard !front else { return }
+            cancelWheel()
+            showsPanel = false; showsTools = false; writes = false; channelMenuOpen = false
+        }
+        .onChange(of: model.current?.id) {
+            cancelWheel()
+            writes = false; readsAll = false; showsTools = false; isZoomed = false; channelMenuOpen = false
+        }
+        .onChange(of: scenePhase) { _, phase in if phase != .active { cancelWheel(); channelMenuOpen = false } }
         .onChange(of: showsPanel) { _, on in if on { showsTools = false } else { closePanel() } }
+    }
+
+    /// 菜单展开时才观察播放和互动变化。键盘、辅助功能也能触发这些操作。
+    private var channelMenuObserver: some View {
+        let r = model.current.map { Reactions.of($0) }
+        let dismiss = { channelMenuOpen = false }
+        return ChannelMenuTouchObserver(onDismiss: dismiss)
+            .onChange(of: [showsTools, isSwiping, isZoomed, readsAll, router.showsLogin, model.pool.clock.isPaused], dismiss)
+            .onChange(of: [r?.isLiked, r?.isCollected, r?.isFollowed], dismiss)
+            .onChange(of: r?.pokes, dismiss)
+            .onChange(of: [model.pool.rate, model.pool.boost], dismiss)
+            .onChange(of: scrub, dismiss)
+            .onChange(of: [model.index, router.path.count], dismiss)
+            .onChange(of: router.stream, dismiss)
+            .onChange(of: Locator.shared.city?.code, dismiss)
+            .transition(.identity)
     }
 
     /// 主要的四条流横着排，一次划一条；别的地方点进来的就这一条
@@ -389,6 +419,7 @@ struct WatchScreen: View {
             if isOpen {
                 // 一开始就按最终大小排好，长的过程里不重排
                 PostPanel(post: post, model: model, isDocked: true) { withAnimation(.smooth(duration: 0.4)) { showsPanel = false } }
+                    .id(post.id)
                     .frame(width: Self.sideWidth, height: height)
                     .transition(.opacity)
             } else {
@@ -407,6 +438,7 @@ struct WatchScreen: View {
         VStack(spacing: 0) {
             if holdsControls { controls(post).padding(.horizontal, 16).padding(.top, 14) }
             PostPanel(post: post, model: model, isDocked: true, bottomGap: bottom) {}
+                .id(post.id)
         }
         .padding(.trailing, trailing)
         .frame(width: area.width, height: area.height)
@@ -459,6 +491,7 @@ struct WatchScreen: View {
         guard !isClean, !showsPanel, let post = model.current, !post.isGallery, post.live == nil else { return }
         // 圆心收一收，让四颗都落在屏幕里
         let edge = VideoWheel.radius + 70
+        wheelPostID = post.id
         wheelCenter = CGPoint(x: min(max(p.x, edge), width - edge), y: min(max(p.y, edge), full - edge))
         wheelMain = nil
     }
@@ -468,10 +501,18 @@ struct WatchScreen: View {
         wheelMain = VideoWheel.pick(center: c, finger: p)
     }
 
-    private func wheelEnded() {
+    private func cancelWheel() {
+        wheelCenter = nil
+        wheelMain = nil
+        wheelPostID = nil
+        qualityAt = nil
+    }
+
+    private func wheelEnded(_ committed: Bool) {
         let center = wheelCenter, m = wheelMain
-        wheelCenter = nil; wheelMain = nil
-        guard let post = model.current, let m else { return }
+        let postID = wheelPostID
+        cancelWheel()
+        guard committed, isFront, scenePhase == .active, let post = model.current, post.id == postID, let m else { return }
         // 清晰度：松手后弹档位条让你选；其余直接执行
         if m == 0, !post.qualities.isEmpty {
             withAnimation(.smooth(duration: 0.2)) { qualityAt = center?.y }
