@@ -14,17 +14,17 @@
       "iconURL": "https://github.com/ggjff/Awe/raw/main/icon.png",
       "tintColor": "25F4EE",
       "version": "1.1.2",
-      "versionDate": "2026-12-30T16:24:45Z",
+      "versionDate": "2026-12-31T00:27:22Z",
       "versionDescription": "Awe 1.1.2 iOS 18 适配版：deployment target 18.0，Liquid Glass/safeAreaBar/scrollEdgeEffect 等 iOS 26 API 用兼容层降级（磨砂材质代替液态玻璃），Bundle ID com.ggjff.awe。上游更新日志见 CHANGELOG.md。",
-      "downloadURL": "https://github.com/ggjff/Awe/releases/download/v1.1.2-ios18-b6/Awe-1.1.2-build6-unsigned.ipa",
-      "size": 4126309,
+      "downloadURL": "https://github.com/ggjff/Awe/releases/download/v1.1.2-ios18-b7/Awe-1.1.2-build7-unsigned.ipa",
+      "size": 4139993,
       "versions": [
         {
           "version": "1.1.2",
-          "date": "2026-12-30T16:24:45Z",
+          "date": "2026-12-31T00:27:22Z",
           "localizedDescription": "Awe 1.1.2 iOS 18 适配版：deployment target 18.0，Liquid Glass/safeAreaBar/scrollEdgeEffect 等 iOS 26 API 用兼容层降级（磨砂材质代替液态玻璃），Bundle ID com.ggjff.awe。上游更新日志见 CHANGELOG.md。",
-          "downloadURL": "https://github.com/ggjff/Awe/releases/download/v1.1.2-ios18-b6/Awe-1.1.2-build6-unsigned.ipa",
-          "size": 4126309
+          "downloadURL": "https://github.com/ggjff/Awe/releases/download/v1.1.2-ios18-b7/Awe-1.1.2-build7-unsigned.ipa",
+          "size": 4139993
         }
       ]
     }
