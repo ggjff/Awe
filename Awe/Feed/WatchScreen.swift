@@ -43,7 +43,7 @@ struct WatchScreen: View {
     }
     /// 直板机横过来两边也空着一截，那是灵动岛，不是侧栏
     private static func isStrip(_ side: CGFloat) -> Bool { side > 40 && !Orientation.shared.isSlab }
-    /// 清屏：双指一放大就进来，只剩画面。里面再放大就停住
+    /// 清屏后双指放大可停住查看细节。
     @State private var isClean = false
     @State private var isZoomed = false
     /// 正横着划，在换流
@@ -98,7 +98,7 @@ struct WatchScreen: View {
                               isScrollEnabled: isWide || fold != nil || !showsPanel,
                               onDoubleTap: like, onTap: tapped,
                               onSpread: { withAnimation(Self.shrink) { isClean = true; showsTools = false; readsAll = false } },
-                              onZoom: { on in withAnimation(Self.shrink) { isZoomed = on } },
+                              onZoom: { on in if isZoomed != on { withAnimation(Self.shrink) { isZoomed = on } } },
                               onExitClean: { withAnimation(Self.shrink) { isClean = false; isZoomed = false } },
                               topGap: showsChannels ? 50 : 0)
                 }
@@ -279,6 +279,9 @@ struct WatchScreen: View {
             .onChange(of: turns) { _, on in Orientation.shared.allowLandscape(on, for: page) }
             .onChange(of: fold != nil) { _, on in if on { isClean = false } }
             .coordinateSpace(.named("watch"))
+            .modifier(WallTransition(enabled: canShowWall && !theater) {
+                if router.path.last == .feed { router.back() }
+            })
             .ignoresSafeArea()
             // 图文笔记：宽屏上一打开正文和评论就在旁边
             .onAppear { if model.opensDetail, isWide, fold == nil { showsPanel = true }; Orientation.shared.allowLandscape(turns, for: page) }
@@ -371,6 +374,11 @@ struct WatchScreen: View {
             .onChange(of: router.stream, dismiss)
             .onChange(of: Locator.shared.city?.code, dismiss)
             .transition(.identity)
+    }
+
+    private var canShowWall: Bool {
+        isMain && isFront && (guideSeen || model.posts.isEmpty) && !router.showsLogin && !isClean
+            && !showsPanel && !writes && !showsTools && !channelMenuOpen && scrub == nil
     }
 
     /// 主要的四条流横着排，一次划一条；别的地方点进来的就这一条
@@ -587,5 +595,115 @@ private struct SheetClosing: UIViewControllerRepresentable {
         }
         /// 这个回调里系统关着动画，下一轮再动
         private func fire() { DispatchQueue.main.async { [action] in action?() } }
+    }
+}
+
+/// 普通全屏轻捏只缩小一点，松手确认后从当前大小接续系统的卡片转场。
+private struct WallTransition: ViewModifier {
+    let enabled: Bool
+    let open: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var progress: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(reduceMotion ? 1 : 1 - 0.08 * progress)
+            .background(Color(AmbientView.base))
+            .background {
+                WallPinch(enabled: enabled) { scale in
+                    // 前 5% 留作容差，既不触发返回也不改变画面。
+                    progress = min(1, max(0, (0.95 - scale) / 0.25))
+                } finish: { commit in
+                    if commit { open() }
+                    else { withAnimation(.spring(duration: 0.3, bounce: 0.08)) { progress = 0 } }
+                }
+            }
+            .onDisappear { progress = 0 }
+    }
+}
+
+/// 两指可能分别落在画面和底栏。张开交给 MediaZoom 处理清屏和放大。
+private struct WallPinch: UIViewRepresentable {
+    let enabled: Bool
+    let change: (CGFloat) -> Void
+    let finish: (Bool) -> Void
+
+    func makeUIView(context: Context) -> Host { Host() }
+    func updateUIView(_ view: Host, context: Context) {
+        view.change = change
+        view.finish = finish
+        if view.pinch.isEnabled != enabled { view.pinch.isEnabled = enabled }
+    }
+
+    static func dismantleUIView(_ view: Host, coordinator: ()) {
+        view.change = nil
+        view.finish = nil
+        view.pinch.view?.removeGestureRecognizer(view.pinch)
+    }
+
+    final class Host: UIView, UIGestureRecognizerDelegate {
+        let pinch = UIPinchGestureRecognizer()
+        var change: ((CGFloat) -> Void)?
+        var finish: ((Bool) -> Void)?
+        private var startDistance: CGFloat = 0
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            pinch.delegate = self
+            pinch.addTarget(self, action: #selector(pinched))
+        }
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            pinch.view?.removeGestureRecognizer(pinch)
+            window?.addGestureRecognizer(pinch)
+        }
+
+        func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            guard bounds.contains(touch.location(in: self)), let view = touch.view else { return false }
+            // 只响应本页，跳过当前页面上方的系统弹窗。
+            var ancestor = superview
+            while let candidate = ancestor, candidate !== window {
+                if view.isDescendant(of: candidate) { return true }
+                if candidate.next is UIViewController { break }
+                ancestor = candidate.superview
+            }
+            return false
+        }
+
+        override func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+            return pinch.scale < 1
+        }
+
+        // 让导航栈的捏合返回等待本页判定，避免两个转场同时驱动同一次返回。
+        func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+            other is UIPinchGestureRecognizer
+        }
+
+        func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+            !(other is UIPinchGestureRecognizer)
+        }
+
+        @objc private func pinched() {
+            switch pinch.state {
+            case .began:
+                startDistance = 0
+                guard pinch.numberOfTouches == 2 else { return }
+                let a = pinch.location(ofTouch: 0, in: window)
+                let b = pinch.location(ofTouch: 1, in: window)
+                startDistance = hypot(a.x - b.x, a.y - b.y) / pinch.scale
+            case .changed:
+                change?(pinch.scale)
+            case .ended:
+                // 既要明显收拢，也要实际移动足够距离，避免两指靠得很近时误触。
+                let travel = startDistance * (1 - pinch.scale)
+                finish?(pinch.scale <= 0.70 && travel >= 32)
+            case .failed, .cancelled:
+                finish?(false)
+            default: break
+            }
+        }
     }
 }
